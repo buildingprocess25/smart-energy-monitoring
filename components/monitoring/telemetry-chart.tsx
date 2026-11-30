@@ -171,7 +171,7 @@ export function TelemetryChart({
                 ? [0, 1.05]
                 : metric === 'frequency'
                 ? [48, 52]
-                : ['auto', 'auto']
+                : [0, 'auto']
             }
           />
 
