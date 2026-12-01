@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { getRequestAccess, type Viewer } from '@/lib/auth/access'
-import { canControlDevices, type Role } from '@/lib/auth/access-rules'
+import { canControlDevices, canEditChecklists, type Role } from '@/lib/auth/access-rules'
 import { isSameOrigin } from '@/lib/control-commands'
 
 // Returns an error response when the request may not use the API, otherwise null.
@@ -33,6 +33,9 @@ type WriteAccess = { denied: NextResponse } | { viewer: Viewer }
 
 // For routes that change something: a signed-in ADMIN, from a page of this portal.
 export const requireControlAccess = () => requireWriteAccess(canControlDevices, 'Hanya Admin yang boleh melakukan ini.')
+
+export const requireChecklistWriteAccess = () =>
+  requireWriteAccess(canEditChecklists, 'Hanya Admin dan Auditor yang boleh mengubah checklist.')
 
 export async function requireWriteAccess(isAllowed: (role: Role) => boolean, message: string): Promise<WriteAccess> {
   const denied = await requireApiAccess()

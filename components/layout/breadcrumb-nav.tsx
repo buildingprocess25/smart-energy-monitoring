@@ -14,11 +14,15 @@ import React from 'react'
 const ROUTE_LABELS: Record<string, string> = {
   monitoring: 'Monitoring Toko',
   'sesi-rekaman': 'Sesi Rekaman',
+  checklist: 'Checklist Pengukuran',
+  baru: 'Buat Baru',
   perangkat: 'Perangkat',
   laporan: 'Laporan',
   excel: 'Excel Kustom',
   email: 'Pengaturan Email',
 }
+
+const UUID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export function BreadcrumbNav() {
   const pathname = usePathname()
@@ -32,9 +36,11 @@ export function BreadcrumbNav() {
           ...segments.map((seg, i) => ({
             label:
               ROUTE_LABELS[seg] ??
-              seg
-                .replace(/-/g, ' ')
-                .replace(/\b\w/g, (c) => c.toUpperCase()),
+              (segments[i - 1] === 'checklist' && UUID_SEGMENT.test(seg)
+                ? 'Detail Checklist'
+                : seg
+                    .replace(/-/g, ' ')
+                    .replace(/\b\w/g, (c) => c.toUpperCase())),
             href: '/' + segments.slice(0, i + 1).join('/'),
             isLast: i === segments.length - 1,
           })),

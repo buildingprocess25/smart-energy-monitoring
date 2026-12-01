@@ -230,6 +230,10 @@ scripts/                            # agent-note check, asset copy
 - `/laporan/excel` edits the workbook on a live sheet (`sheet-surface.tsx`, data from `POST /api/reports/preview`, at most 25 rows) with a side panel; the rows match the downloaded file (`previewSheet`).
 - Form controls use shadcn (`components/ui`, wrappers in `components/form-controls.tsx`); no native `<select>` or checkbox.
 
+**`lib/services/checklist-store.ts`** (pure rules in `lib/checklist.ts`)
+- `/checklist`, `/checklist/baru`, `/checklist/[id]` (menu "Checklist Pengukuran" under Audit): IoT measurement checklist covering all 4 sheets of `Form_Checklist_Pengukuran_Energi_IoT.xlsx` (Form Checklist A-F, Data Pengukuran vs clamp meter with tolerance checks, Lampiran Foto 9 required + 3 optional, and Master List).
+- Stored in `REPORT_DATA_DIR` via `lib/services/data-files.ts` (`checklists.json`, `checklist-master.json`, `checklist-photos/<id>/<slot>.<ext>`), never in DB 1 or DB 2. `ADMIN` and `AUDITOR` create, edit, upload photos, and delete (`canEditChecklists`); `GS` reads only checklists matching their assigned devices or stores. Excel 4-sheet export runs in the browser via `lib/xlsx.ts`.
+
 **`lib/services/sangat-boros-service.ts`**
 - `getSangatBorosStores()`: reads `v_toko_sangat_boros` (12 Sangat Boros stores). Returns status `missing` when the view does not exist yet, so pages keep working.
 - `withInstallStatus()`: marks each store Terpasang when its code matches a store from `getStores()`.

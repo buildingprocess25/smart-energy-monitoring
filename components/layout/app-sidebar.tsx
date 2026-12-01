@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { Cpu, FileText, LayoutDashboard, Store, History, type LucideIcon } from 'lucide-react'
+import { ClipboardCheck, Cpu, FileText, LayoutDashboard, Store, History, type LucideIcon } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -69,6 +69,12 @@ const navGroups: NavGroup[] = [
         href: '/sesi-rekaman',
         icon: History,
         isActive: (pathname) => pathname.startsWith('/sesi-rekaman'),
+      },
+      {
+        title: 'Checklist Pengukuran',
+        href: '/checklist',
+        icon: ClipboardCheck,
+        isActive: (pathname) => pathname.startsWith('/checklist'),
       },
     ],
   },

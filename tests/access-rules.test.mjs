@@ -9,6 +9,7 @@ import {
   isValidInternalToken,
   anonymousPageTarget,
   scopeKey,
+  canEditChecklists,
 } from '../lib/auth/access-rules.ts'
 
 test('anonymousPageTarget sends to sparta once, then stops the loop', () => {
@@ -80,4 +81,13 @@ test('scopeKey gives one key per scope, whatever the order of the device ids', (
   assert.notEqual(none, scopeKey({ kind: 'all' }))
   assert.notEqual(none, scopeKey({ kind: 'devices', deviceIds: [] }))
   assert.equal(scopeKey({ kind: 'all' }), JSON.stringify({ kind: 'all' }))
+})
+
+test('canEditChecklists allows ADMIN and AUDITOR only', () => {
+  assert.equal(canEditChecklists('ADMIN'), true)
+  assert.equal(canEditChecklists('AUDITOR'), true)
+  assert.equal(canEditChecklists('GS'), false)
+  assert.equal(canEditChecklists('AREA'), false)
+  assert.equal(canEditChecklists('USER'), false)
+  assert.equal(canEditChecklists(null), false)
 })
