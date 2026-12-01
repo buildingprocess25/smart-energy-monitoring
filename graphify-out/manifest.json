@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "components/layout/app-sidebar.tsx": {
-    "mtime": 1795510049.5158715,
-    "seen": 1795511930.275318,
-    "ast_hash": "980113b209578fe17c58b1d17f259810",
+    "mtime": 1796107815.9134865,
+    "seen": 1796107987.6734786,
+    "ast_hash": "e08d669316bc7c129e26515c3054b15b",
     "semantic_hash": ""
   },
   "components/layout/breadcrumb-nav.tsx": {
@@ -216,8 +216,8 @@
     "semantic_hash": ""
   },
   "components/monitoring/telemetry-chart.tsx": {
-    "mtime": 1795677203.1930344,
-    "seen": 1795677218.4337192,
+    "mtime": 1796016143.76104,
+    "seen": 1796107987.6734786,
     "ast_hash": "943472e412fd0100669ac0101515c47e",
     "semantic_hash": ""
   },
@@ -420,10 +420,10 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795664613.7059033,
-    "seen": 1795675475.2507396,
-    "ast_hash": "390fd98b89e4882b4b298278a15e3218",
-    "semantic_hash": "390fd98b89e4882b4b298278a15e3218"
+    "mtime": 1796016143.7595387,
+    "seen": 1796107987.6744776,
+    "ast_hash": "cfaa412fee93b11ec13228934df002ff",
+    "semantic_hash": ""
   },
   "AI_RULES.md": {
     "mtime": 1793081778.9977064,
@@ -1122,15 +1122,15 @@
     "semantic_hash": ""
   },
   "lib/stale-cache.ts": {
-    "mtime": 1795485889.6815808,
-    "seen": 1795486713.3034046,
-    "ast_hash": "cbc3c1afad5fab7b7ad7f2bdb0cc9784",
+    "mtime": 1796108213.9423423,
+    "seen": 1796108285.0588555,
+    "ast_hash": "e04f014df617a58352c98e0682cceaa9",
     "semantic_hash": ""
   },
   "tests/stale-cache.test.mjs": {
-    "mtime": 1795485889.6891866,
-    "seen": 1795486713.3034046,
-    "ast_hash": "44f674f209d078961da656b60b1abe68",
+    "mtime": 1796108195.0048716,
+    "seen": 1796108285.0602505,
+    "ast_hash": "f9ca0208f7ffa2702dffd349df184367",
     "semantic_hash": ""
   },
   "docs/agent-notes/2026-11-04-1037-store-mep-lighting-snap-gypsum-main-tee.md": {
@@ -1224,9 +1224,9 @@
     "semantic_hash": ""
   },
   "lib/services/energy-service.ts": {
-    "mtime": 1795664613.7460594,
-    "seen": 1795675475.2507396,
-    "ast_hash": "fd7b75ce87c57bc2e832289a69746373",
+    "mtime": 1796108214.5330644,
+    "seen": 1796108285.0588555,
+    "ast_hash": "0e2aec983283a6958e353077ab0fff5e",
     "semantic_hash": ""
   },
   "tests/energy-index.test.mjs": {

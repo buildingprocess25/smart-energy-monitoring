@@ -10,6 +10,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -29,36 +30,58 @@ type NavItem = {
   isActive: (pathname: string) => boolean
 }
 
-const navItems: NavItem[] = [
+type NavGroup = {
+  label: string
+  items: NavItem[]
+}
+
+const dashboardItem: NavItem = {
+  title: 'Dashboard',
+  href: '/',
+  icon: LayoutDashboard,
+  isActive: (pathname) => pathname === '/',
+}
+
+// Group labels follow navGroups in sparta-energy components/admin/admin-shell.tsx.
+const navGroups: NavGroup[] = [
   {
-    title: 'Dashboard',
-    href: '/',
-    icon: LayoutDashboard,
-    isActive: (pathname) => pathname === '/',
+    label: 'Monitoring',
+    items: [
+      {
+        title: 'Monitoring Toko',
+        href: '/monitoring',
+        icon: Store,
+        isActive: (pathname) => pathname.startsWith('/monitoring'),
+      },
+      {
+        title: 'Perangkat',
+        href: '/perangkat',
+        icon: Cpu,
+        isActive: (pathname) => pathname.startsWith('/perangkat'),
+      },
+    ],
   },
   {
-    title: 'Monitoring Toko',
-    href: '/monitoring',
-    icon: Store,
-    isActive: (pathname) => pathname.startsWith('/monitoring'),
+    label: 'Audit',
+    items: [
+      {
+        title: 'Sesi Rekaman',
+        href: '/sesi-rekaman',
+        icon: History,
+        isActive: (pathname) => pathname.startsWith('/sesi-rekaman'),
+      },
+    ],
   },
   {
-    title: 'Sesi Rekaman',
-    href: '/sesi-rekaman',
-    icon: History,
-    isActive: (pathname) => pathname.startsWith('/sesi-rekaman'),
-  },
-  {
-    title: 'Perangkat',
-    href: '/perangkat',
-    icon: Cpu,
-    isActive: (pathname) => pathname.startsWith('/perangkat'),
-  },
-  {
-    title: 'Laporan',
-    href: '/laporan',
-    icon: FileText,
-    isActive: (pathname) => pathname.startsWith('/laporan'),
+    label: 'Output',
+    items: [
+      {
+        title: 'Laporan',
+        href: '/laporan',
+        icon: FileText,
+        isActive: (pathname) => pathname.startsWith('/laporan'),
+      },
+    ],
   },
 ]
 
@@ -126,12 +149,23 @@ export function AppSidebar({ viewer, links }: { viewer: ShellViewer; links: Spar
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems.map((item) => (
-                <NavItemButton key={item.href} item={item} pathname={pathname} />
-              ))}
+              <NavItemButton item={dashboardItem} pathname={pathname} />
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {navGroups.map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <NavItemButton key={item.href} item={item} pathname={pathname} />
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
 
       <SidebarFooter>

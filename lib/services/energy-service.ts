@@ -12,6 +12,7 @@ const REFRESH_MS = 60_000
 const FULL_READ_MS = 6 * 60 * 60 * 1000
 const REPLAY_READ_MS = 15 * 60 * 1000
 const FULL_READ_TIMEOUT_MS = 30_000
+const RETRY_AFTER_FAILURE_MS = 60_000
 // Rows committed out of id order near the last read are read again.
 const ID_OVERLAP = 200
 
@@ -145,6 +146,8 @@ async function refresh(): Promise<EnergyIndex> {
 
 const energyCache = (globalThis._energyCache ??= createStaleCache<EnergyIndex>({
   ttlMs: REFRESH_MS,
+  // A full read scans all of history; after a timeout, retrying on every request piles scans onto a busy database.
+  retryAfterMs: RETRY_AFTER_FAILURE_MS,
   onError: (error) => console.error('Error refreshing energy index:', error),
 }))
 

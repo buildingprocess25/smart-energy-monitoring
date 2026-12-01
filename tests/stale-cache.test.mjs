@@ -77,6 +77,44 @@ test('a cold failure is rethrown and the next call loads again', async () => {
   assert.equal(await get('all', async () => 'ok'), 'ok')
 })
 
+test('with retryAfterMs, a failed refresh is not retried until the pause ends', async () => {
+  const c = clock()
+  const get = createStaleCache({ ttlMs: 1000, retryAfterMs: 5000, now: c.now, onError: () => {} })
+  await get('all', async () => 'old')
+  c.advance(1000)
+
+  assert.equal(await get('all', async () => { throw new Error('timeout') }), 'old')
+  await new Promise((r) => setImmediate(r))
+
+  let calls = 0
+  const load = async () => { calls++; return 'new' }
+  c.advance(4999)
+  assert.equal(await get('all', load), 'old')
+  assert.equal(calls, 0)
+
+  c.advance(1)
+  assert.equal(await get('all', load), 'old')
+  await new Promise((r) => setImmediate(r))
+  assert.equal(calls, 1)
+  assert.equal(await get('all', load), 'new')
+})
+
+test('with retryAfterMs, a cold failure is rethrown without loading until the pause ends', async () => {
+  const c = clock()
+  const get = createStaleCache({ ttlMs: 1000, retryAfterMs: 5000, now: c.now })
+  await assert.rejects(get('all', async () => { throw new Error('timeout') }), /timeout/)
+
+  let calls = 0
+  const load = async () => { calls++; return 'ok' }
+  c.advance(4999)
+  await assert.rejects(get('all', load), /timeout/)
+  assert.equal(calls, 0)
+
+  c.advance(1)
+  assert.equal(await get('all', load), 'ok')
+  assert.equal(calls, 1)
+})
+
 test('keys are cached separately and the oldest key is dropped past maxKeys', async () => {
   let calls = 0
   const get = createStaleCache({ ttlMs: 1000, maxKeys: 2 })
