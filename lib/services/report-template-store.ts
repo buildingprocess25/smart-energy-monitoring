@@ -1,10 +1,12 @@
 import 'server-only'
 import { randomUUID } from 'node:crypto'
-import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
-import path from 'node:path'
+import { mkdir, readdir, stat, unlink, writeFile } from 'node:fs/promises'
+import { file, isStoreConfigured, queued, readJson, StoreError, writeJson } from './data-files'
 import type { MailSettings, RecipientGroup } from '@/lib/mail-settings'
 import type { SealedSecret } from '@/lib/secret-box'
 import type { TemplateSpec } from '@/lib/workbook'
+
+export { isStoreConfigured, StoreError }
 
 // Files on a Dokploy volume: this app may not write to either database.
 export interface SavedTemplate extends TemplateSpec {
@@ -27,44 +29,7 @@ const MAX_TEMPLATES = 50
 const KEEP_RUNS = 20
 const CLAIM_AGE_MS = 7 * 86_400_000
 
-export class StoreError extends Error {}
-
 export const isTemplateId = (id: unknown): id is string => typeof id === 'string' && /^[0-9a-f-]{36}$/.test(id)
-export const isStoreConfigured = () => Boolean(process.env.REPORT_DATA_DIR?.trim())
-
-function file(...parts: string[]): string {
-  const dir = process.env.REPORT_DATA_DIR?.trim()
-  if (!dir) throw new StoreError('REPORT_DATA_DIR belum diisi di server.')
-  return path.join(/* turbopackIgnore: true */ dir, ...parts)
-}
-
-async function readJson<T>(name: string, empty: T): Promise<T> {
-  try {
-    return JSON.parse(await readFile(file(name), 'utf8')) as T
-  } catch (error) {
-    // A damaged file must not be replaced by an empty one.
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return empty
-    throw error
-  }
-}
-
-async function writeJson(name: string, value: unknown): Promise<void> {
-  await mkdir(file(), { recursive: true })
-  const temporary = file(`${name}.${randomUUID()}.tmp`)
-  await writeFile(temporary, JSON.stringify(value), { mode: 0o600 })
-  await rename(temporary, file(name))
-}
-
-// Routes and instrumentation.ts are bundled apart, so the queue is global.
-declare global {
-  var _reportStoreQueue: Promise<unknown> | undefined
-}
-
-function queued<T>(run: () => Promise<T>): Promise<T> {
-  const next = (globalThis._reportStoreQueue ?? Promise.resolve()).catch(() => {}).then(run)
-  globalThis._reportStoreQueue = next.catch(() => {})
-  return next
-}
 
 const TEMPLATES = 'templates.json'
 const RUNS = 'runs.json'

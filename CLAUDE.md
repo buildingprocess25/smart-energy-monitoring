@@ -223,7 +223,7 @@ scripts/                            # agent-note check, asset copy
 
 **`lib/services/workbook-service.ts`, `report-template-store.ts`, `report-mail-service.ts`**
 - `/laporan/excel`: custom workbooks (sheets, columns, stores, periods). Rules are pure in `lib/workbook.ts`; column labels in `REPORT_COLUMNS` are saved in templates, so do not rename them.
-- Templates, schedules and send results are JSON files in `REPORT_DATA_DIR` (Dokploy volume at `/data`), never in a database. Only ADMIN sees or changes them.
+- Templates, schedules and send results are JSON files in `REPORT_DATA_DIR` (Dokploy volume at `/data`), never in a database. Only ADMIN sees or changes them. Reads and writes go through `lib/services/data-files.ts` (atomic write, one shared queue).
 - The scheduler starts from `instrumentation.ts` in production, checks every 60 s and runs with `runAsJob({ kind: 'all' })`. A slot is sent once: `claimSlot()` decides between containers, only clear failures repeat (3 times, 10 minutes apart), an unknown result never does.
 - The sender account is set in `/laporan/email` (ADMIN) and kept in `mail-settings.json`; the password is sealed with `REPORT_SECRET_KEY` and bound to host, port and user (`lib/secret-box.ts`), so it never opens for another server. Email goes through `lib/smtp.ts` (TLS always), only to the allowed domains, with recipients in the envelope only. Never log recipients or settings.
 - Users are recipients only while they subscribe (`/laporan`, own account, ADMIN and AUDITOR). `getSubscribers()` reads only those users from DB 1; recipients are resolved on every send. GS waits for per-store reports (`docs/backlog.md`).
@@ -234,7 +234,6 @@ scripts/                            # agent-note check, asset copy
 - `getSangatBorosStores()`: reads `v_toko_sangat_boros` (12 Sangat Boros stores). Returns status `missing` when the view does not exist yet, so pages keep working.
 - `withInstallStatus()`: marks each store Terpasang when its code matches a store from `getStores()`.
 - `compareWithSangatBoros()`: per-day comparison of main panel kWh with the PLN bill and the standard. The view's columns are a contract with `sparta-energy` (see `ARCHITECTURE_PLAN.md` section 7).
-
 ## Access Control
 
 Login happens in sparta-energy; this portal only reads the session. The concept lives in sparta-energy `docs/akses-role-admin-auditor-gs-area.md`.
