@@ -26,22 +26,26 @@ export function useCommand() {
   const [error, setError] = useState<string | null>(null)
   const [warning, setWarning] = useState<string | null>(null)
 
-  async function run(path: string, body: object): Promise<boolean> {
-    if (pending) return false
+  // ok is false when the command failed; warning is the server's note on a command that did run.
+  async function runDetailed(path: string, body: object): Promise<{ ok: boolean; warning: string | null }> {
+    if (pending) return { ok: false, warning: null }
     setPending(true)
     setError(null)
     setWarning(null)
     try {
-      setWarning(await send(path, body))
-      return true
+      const note = await send(path, body)
+      setWarning(note)
+      return { ok: true, warning: note }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Perintah gagal dijalankan.')
-      return false
+      return { ok: false, warning: null }
     } finally {
       setPending(false)
       router.refresh()
     }
   }
 
-  return { run, pending, error, warning, clearError: () => setError(null) }
+  const run = async (path: string, body: object) => (await runDetailed(path, body)).ok
+
+  return { run, runDetailed, pending, error, warning, clearError: () => setError(null) }
 }
