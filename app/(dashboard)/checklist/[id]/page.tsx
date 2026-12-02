@@ -33,36 +33,16 @@ export default async function ChecklistDetailPage({
 
   if (!record) notFound()
 
-  const {
-    info,
-    equipmentChecks,
-    iotChecks,
-    verificationChecks,
-    installDocs,
-    removalDocs,
-    findingsNote,
-    signOff,
-    measurements,
-    photos,
-    tolerances,
-  } = record
+  const { id: recordId, createdAt, updatedAt, createdBy, updatedBy, ...payload } = record
+  void createdAt
+  void updatedAt
+  void createdBy
+  void updatedBy
 
   return (
     <ChecklistEditor
-      initialId={record.id}
-      initialData={{
-        info,
-        equipmentChecks,
-        iotChecks,
-        verificationChecks,
-        installDocs,
-        removalDocs,
-        findingsNote,
-        signOff,
-        measurements,
-        photos,
-        tolerances,
-      }}
+      initialId={recordId}
+      initialData={payload}
       master={master}
       lookup={lookup}
       canEdit={canEdit}

@@ -3,12 +3,12 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AlertTriangle, Camera, CheckCircle2, ClipboardList, Plus, Search } from 'lucide-react'
+import type { MasterListSettings } from '@/lib/checklist'
 import {
-  summarizeChecklist,
-  type ChecklistRecord,
-  type ChecklistSummary,
-  type MasterListSettings,
-} from '@/lib/checklist'
+  summarizeStoreChecklist,
+  type StoreChecklistRecord as ChecklistRecord,
+  type StoreChecklistSummary as ChecklistSummary,
+} from '@/lib/checklist-equipment'
 import { MasterListDialog } from '@/components/checklist/master-list-dialog'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
@@ -40,6 +40,13 @@ function formatDateId(iso: string) {
     year: 'numeric',
     timeZone: iso.length === 10 ? 'UTC' : 'Asia/Jakarta',
   })
+}
+
+function equipmentLine(item: ChecklistRecord): string {
+  const count = item.equipment.length
+  if (count === 0) return item.info.locationType
+  const first = item.equipment[0].equipmentName || item.equipment[0].equipmentType || 'Equipment'
+  return count === 1 ? first : `${first} dan ${count - 1} lainnya`
 }
 
 function StatusPill({ summary }: { summary: ChecklistSummary }) {
@@ -83,7 +90,7 @@ export function ChecklistList({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
 
   const enriched = useMemo(
-    () => initialChecklists.map((item) => ({ item, summary: summarizeChecklist(item) })),
+    () => initialChecklists.map((item) => ({ item, summary: summarizeStoreChecklist(item) })),
     [initialChecklists]
   )
 
@@ -107,11 +114,9 @@ export function ChecklistList({
       return [
         item.info.locationName,
         item.info.storeCode,
-        item.info.equipmentName,
-        item.info.equipmentType,
-        item.info.equipmentId,
         item.info.officerName,
         item.info.deviceId,
+        ...item.equipment.flatMap((e) => [e.equipmentName, e.equipmentType, e.equipmentId, e.iotDeviceId]),
       ].some((v) => v?.toLowerCase().includes(needle))
     })
   }, [enriched, query, statusFilter])
@@ -124,7 +129,7 @@ export function ChecklistList({
             Checklist Pengukuran IoT
           </h1>
           <p className="text-sm text-muted-foreground">
-            Dokumentasi pemasangan, verifikasi alat ukur pembanding, dan lampiran foto pengukuran energi.
+            Pemasangan dan pelepasan energy meter per equipment, lengkap dengan foto dan persetujuan auditor serta tim toko.
           </p>
         </div>
 
@@ -199,16 +204,10 @@ export function ChecklistList({
           <p className="max-w-md text-xs text-muted-foreground">
             {initialChecklists.length === 0
               ? canEdit
-                ? 'Mulai dengan tombol Buat Checklist untuk mencatat pemasangan perangkat IoT, perbandingan clamp meter, dan foto lapangan.'
+                ? 'Gunakan tombol Buat Checklist di kanan atas untuk mencatat pemasangan atau pelepasan energy meter di toko.'
                 : 'Checklist akan muncul di sini setelah auditor mencatat pengukuran untuk perangkat di toko Anda.'
               : 'Coba ubah kata kunci atau pilih filter Semua untuk melihat seluruh checklist.'}
           </p>
-          {initialChecklists.length === 0 && canEdit && storeReady && (
-            <Link href="/checklist/baru" className={buttonVariants({ size: 'sm' })}>
-              <Plus data-icon="inline-start" aria-hidden="true" />
-              Buat Checklist Pertama
-            </Link>
-          )}
         </div>
       ) : (
         <>
@@ -216,11 +215,11 @@ export function ChecklistList({
             <Table scrollLabel="Daftar checklist pengukuran IoT">
               <TableHeader className={STICKY_HEADER_CLASS}>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead>Lokasi &amp; Equipment</TableHead>
+                  <TableHead>Toko &amp; Equipment</TableHead>
                   <TableHead>Tanggal &amp; Petugas</TableHead>
-                  <TableHead>Cek A-D</TableHead>
+                  <TableHead>Form</TableHead>
                   <TableHead>Data Ukur</TableHead>
-                  <TableHead>Foto Wajib</TableHead>
+                  <TableHead>Foto</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Aksi</TableHead>
                 </TableRow>
@@ -236,9 +235,7 @@ export function ChecklistList({
                         {item.info.locationName}
                       </Link>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {[item.info.equipmentName || item.info.equipmentType, item.info.deviceId]
-                          .filter(Boolean)
-                          .join(' · ') || item.info.locationType}
+                        {equipmentLine(item)}
                       </span>
                     </TableCell>
                     <TableCell className="py-3">
@@ -250,8 +247,11 @@ export function ChecklistList({
                       </span>
                     </TableCell>
                     <TableCell className="py-3 tabular-nums">
-                      <span className="font-medium text-foreground">
-                        {summary.answeredChecks}/{summary.totalChecks}
+                      <span className="block font-medium text-foreground">
+                        Pasang {summary.installDone}/{summary.equipmentCount}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
+                        Lepas {summary.removalDone}/{summary.removalCount}
                       </span>
                       {summary.notOkChecks > 0 && (
                         <span className="block text-xs text-destructive">{summary.notOkChecks} Not OK</span>
@@ -268,7 +268,7 @@ export function ChecklistList({
                     <TableCell className="py-3 tabular-nums">
                       <span className="inline-flex items-center gap-1.5">
                         <Camera className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                        {summary.requiredPhotosAttached}/{summary.requiredPhotosTotal}
+                        {summary.photoCount}
                       </span>
                     </TableCell>
                     <TableCell className="py-3">
@@ -297,17 +297,15 @@ export function ChecklistList({
                     <StatusPill summary={summary} />
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {[item.info.equipmentName || item.info.equipmentType, item.info.deviceId]
-                      .filter(Boolean)
-                      .join(' · ') || item.info.locationType}
+                    {equipmentLine(item)}
                   </p>
                 </CardHeader>
                 <CardContent>
                   <dl className="grid grid-cols-3 gap-2 text-xs">
                     <div>
-                      <dt className="text-muted-foreground">Cek A-D</dt>
+                      <dt className="text-muted-foreground">Form selesai</dt>
                       <dd className="font-semibold tabular-nums text-foreground">
-                        {summary.answeredChecks}/{summary.totalChecks}
+                        {summary.installDone + summary.removalDone}/{summary.equipmentCount + summary.removalCount}
                       </dd>
                     </div>
                     <div>
@@ -317,9 +315,9 @@ export function ChecklistList({
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-muted-foreground">Foto Wajib</dt>
+                      <dt className="text-muted-foreground">Foto</dt>
                       <dd className="font-semibold tabular-nums text-foreground">
-                        {summary.requiredPhotosAttached}/{summary.requiredPhotosTotal}
+                        {summary.photoCount}
                       </dd>
                     </div>
                   </dl>

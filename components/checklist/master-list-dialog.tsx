@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import { Plus, Settings2, X } from 'lucide-react'
 import type { MasterListSettings } from '@/lib/checklist'
 import { Field } from '@/components/form-controls'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -19,20 +18,23 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 const PRESSED = 'aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground'
 
-function TagListEditor({
+function ListEditor({
   label,
   items,
   placeholder,
+  emptyText,
   disabled,
   onChange,
 }: {
   label: string
   items: string[]
   placeholder: string
+  emptyText: string
   disabled: boolean
   onChange: (next: string[]) => void
 }) {
@@ -41,41 +43,57 @@ function TagListEditor({
   function addItem() {
     const clean = draft.trim()
     if (!clean) return
-    if (items.some((v) => v.toLowerCase() === clean.toLowerCase())) {
-      setDraft('')
-      return
-    }
-    onChange([...items, clean])
+    if (!items.some((v) => v.toLowerCase() === clean.toLowerCase())) onChange([...items, clean])
     setDraft('')
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium text-foreground">{label}</span>
-      <div className="flex flex-wrap gap-1.5">
-        {items.length === 0 ? (
-          <span className="text-xs text-muted-foreground">Belum ada daftar tersimpan.</span>
-        ) : (
-          items.map((item) => (
-            <Badge key={item} variant="secondary" className="gap-1 py-1">
-              <span>{item}</span>
-              {!disabled && (
-                <button
-                  type="button"
-                  aria-label={`Hapus ${item}`}
-                  onClick={() => onChange(items.filter((x) => x !== item))}
-                  className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  <X className="size-3" aria-hidden="true" />
-                </button>
-              )}
-            </Badge>
-          ))
-        )}
+    <section className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium text-foreground">{label}</h3>
+      <div className="rounded-lg border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-12">No</TableHead>
+              <TableHead>Nama</TableHead>
+              {!disabled && <TableHead className="w-12 text-right">Hapus</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {items.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={disabled ? 2 : 3} className="text-muted-foreground">
+                  {emptyText}
+                </TableCell>
+              </TableRow>
+            ) : (
+              items.map((item, idx) => (
+                <TableRow key={item}>
+                  <TableCell className="tabular-nums text-muted-foreground">{idx + 1}</TableCell>
+                  <TableCell className="whitespace-normal">{item}</TableCell>
+                  {!disabled && (
+                    <TableCell className="text-right">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Hapus ${item}`}
+                        onClick={() => onChange(items.filter((x) => x !== item))}
+                      >
+                        <X aria-hidden="true" />
+                      </Button>
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </div>
       {!disabled && (
         <div className="flex gap-2">
           <Input
+            aria-label={placeholder}
             value={draft}
             placeholder={placeholder}
             onChange={(e) => setDraft(e.target.value)}
@@ -92,7 +110,7 @@ function TagListEditor({
           </Button>
         </div>
       )}
-    </div>
+    </section>
   )
 }
 
@@ -156,26 +174,38 @@ export function MasterListDialog({
         </DialogHeader>
 
         <form id="master-list-form" onSubmit={save} className="flex flex-col gap-5">
-          <TagListEditor
+          <ListEditor
             label="Jenis Equipment"
             items={draft.equipmentTypes}
             placeholder="Tambah jenis equipment"
+            emptyText="Belum ada jenis equipment."
             disabled={!canEdit || pending}
             onChange={(equipmentTypes) => setDraft({ ...draft, equipmentTypes })}
           />
-          <TagListEditor
+          <ListEditor
             label="Tipe Lokasi"
             items={draft.locationTypes}
             placeholder="Tambah tipe lokasi"
+            emptyText="Belum ada tipe lokasi."
             disabled={!canEdit || pending}
             onChange={(locationTypes) => setDraft({ ...draft, locationTypes })}
           />
-          <TagListEditor
+          <ListEditor
             label="Daftar Petugas"
             items={draft.officers}
             placeholder="Tambah nama petugas"
+            emptyText="Belum ada petugas tersimpan."
             disabled={!canEdit || pending}
             onChange={(officers) => setDraft({ ...draft, officers })}
+          />
+
+          <ListEditor
+            label="Kategori Foto"
+            items={draft.photoCategories}
+            placeholder="Tambah kategori foto"
+            emptyText="Belum ada template kategori foto."
+            disabled={!canEdit || pending}
+            onChange={(photoCategories) => setDraft({ ...draft, photoCategories })}
           />
 
           <Separator />

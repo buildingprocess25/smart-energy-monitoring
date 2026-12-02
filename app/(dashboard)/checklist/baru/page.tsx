@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getRequestAccess } from '@/lib/auth/access'
 import { canEditChecklists } from '@/lib/auth/access-rules'
-import { createEmptyChecklist } from '@/lib/checklist'
+import { createEmptyStoreChecklist } from '@/lib/checklist-equipment'
 import { jakartaToday } from '@/lib/jakarta-range'
 import {
   getChecklistLookupOptions,
@@ -22,11 +22,7 @@ export default async function NewChecklistPage() {
   if (!canEditChecklists(viewer?.role ?? null)) redirect('/checklist')
 
   const [master, lookup] = await Promise.all([readMasterList(), getChecklistLookupOptions()])
-  const initial = createEmptyChecklist(jakartaToday(), master.tolerances)
-  if (viewer?.name) {
-    initial.info.officerName = viewer.name
-    initial.signOff.officerName = viewer.name
-  }
+  const initial = createEmptyStoreChecklist(jakartaToday(), master.tolerances, viewer?.name ?? '')
 
   return (
     <ChecklistEditor

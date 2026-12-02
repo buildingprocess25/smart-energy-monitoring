@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getRequestScope } from '@/lib/auth/access'
 import { requireApiAccess, requireChecklistWriteAccess } from '@/lib/auth/api-guard'
 import { MAX_PHOTO_BYTES } from '@/lib/checklist'
+import { DriveError } from '@/lib/photo-drive'
 import {
   deleteChecklistPhoto,
   getVisibleChecklist,
@@ -39,6 +40,7 @@ export async function GET(
       },
     })
   } catch (error) {
+    if (error instanceof DriveError) return bad(error.message, 502)
     console.error('API GET photo error:', error)
     return bad('Foto gagal dimuat.', 500)
   }

@@ -37,6 +37,7 @@ export interface MasterListSettings {
   equipmentTypes: string[]
   locationTypes: string[]
   officers: string[]
+  photoCategories: string[]
   tolerances: ToleranceConfig
 }
 
@@ -213,6 +214,7 @@ export const DEFAULT_MASTER_LIST: MasterListSettings = {
   ],
   locationTypes: ['Toko', 'DC (Distribution Center)', 'Kantor Cabang', 'Lainnya'],
   officers: [],
+  photoCategories: PHOTO_SLOTS.map((slot) => slot.category),
   tolerances: { ...DEFAULT_TOLERANCES },
 }
 
@@ -382,28 +384,29 @@ export function summarizeChecklist(item: ChecklistPayload): ChecklistSummary {
 }
 
 export function isChecklistVisible(
-  item: ChecklistPayload,
+  item: { info: { deviceId: string; storeCode: string }; equipment?: { iotDeviceId: string }[] },
   scope: AccessScope,
   allowedStoreCodes: ReadonlySet<string>
 ): boolean {
   if (scope.kind === 'all') return true
   if (scope.kind === 'none') return false
   if (item.info.deviceId && scope.deviceIds.includes(item.info.deviceId)) return true
+  if (item.equipment?.some((e) => e.iotDeviceId && scope.deviceIds.includes(e.iotDeviceId))) return true
   const code = item.info.storeCode.trim().toUpperCase()
   return Boolean(code && allowedStoreCodes.has(code))
 }
 
-function cleanString(value: unknown, maxLen: number): string {
+export function cleanString(value: unknown, maxLen: number): string {
   return typeof value === 'string' ? value.trim().slice(0, maxLen) : ''
 }
 
-function cleanNumber(value: unknown): number | null {
+export function cleanNumber(value: unknown): number | null {
   if (value === null || value === undefined || value === '') return null
   const num = typeof value === 'number' ? value : Number(String(value).replace(',', '.'))
   return Number.isFinite(num) ? num : null
 }
 
-function cleanStatus(value: unknown): CheckStatus {
+export function cleanStatus(value: unknown): CheckStatus {
   return typeof value === 'string' && STATUS_SET.has(value as CheckStatus) ? (value as CheckStatus) : ''
 }
 
@@ -447,7 +450,7 @@ function normalizeDocs(raw: unknown, defs: readonly CheckDefinition[]): DocRow[]
   })
 }
 
-function parseTolerances(raw: unknown): { ok: true; value: ToleranceConfig } | { ok: false; error: string } {
+export function parseTolerances(raw: unknown): { ok: true; value: ToleranceConfig } | { ok: false; error: string } {
   const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
   const nominalVoltageV = cleanNumber(obj.nominalVoltageV) ?? DEFAULT_TOLERANCES.nominalVoltageV
   const voltageTolerancePct = cleanNumber(obj.voltageTolerancePct) ?? DEFAULT_TOLERANCES.voltageTolerancePct
@@ -473,6 +476,59 @@ function parseTolerances(raw: unknown): { ok: true; value: ToleranceConfig } | {
   }
 }
 
+export function normalizeMeasurements(raw: unknown): MeasurementRow[] {
+  const measurements: MeasurementRow[] = []
+  if (!Array.isArray(raw)) return measurements
+  for (const item of raw.slice(0, 100)) {
+    if (!item || typeof item !== 'object') continue
+    const m = item as Record<string, unknown>
+    measurements.push({
+      id: cleanString(m.id, 64) || `row-${measurements.length + 1}`,
+      recordedAt: cleanString(m.recordedAt, 40),
+      assetId: cleanString(m.assetId, 80),
+      equipmentType: cleanString(m.equipmentType, 80),
+      voltageV: cleanNumber(m.voltageV),
+      currentA: cleanNumber(m.currentA),
+      powerKw: cleanNumber(m.powerKw),
+      powerFactor: cleanNumber(m.powerFactor),
+      frequencyHz: cleanNumber(m.frequencyHz),
+      energyKwh: cleanNumber(m.energyKwh),
+      clampCurrentA: cleanNumber(m.clampCurrentA),
+      nameplateCurrentA: cleanNumber(m.nameplateCurrentA),
+      note: cleanString(m.note, 240),
+    })
+  }
+  return measurements
+}
+
+export function normalizePhotos(raw: unknown, existingPhotos?: PhotoEntry[]): PhotoEntry[] {
+  const rawPhotoMap = new Map<string, Record<string, unknown>>()
+  if (Array.isArray(raw)) {
+    for (const p of raw) {
+      if (p && typeof p === 'object' && typeof (p as Record<string, unknown>).slotId === 'string') {
+        rawPhotoMap.set(String((p as Record<string, unknown>).slotId), p as Record<string, unknown>)
+      }
+    }
+  }
+  const existingPhotoMap = new Map((existingPhotos ?? []).map((p) => [p.slotId, p]))
+
+  // Server-managed fileName and mimeType are preserved from disk; clients only update metadata.
+  return PHOTO_SLOTS.map((slot) => {
+    const incoming = rawPhotoMap.get(slot.id)
+    const saved = existingPhotoMap.get(slot.id)
+    const fileName = saved?.fileName ?? null
+    const mimeType = saved?.mimeType ?? null
+    return {
+      slotId: slot.id,
+      fileName,
+      mimeType,
+      caption: cleanString(incoming?.caption, 240),
+      takenAt: cleanString(incoming?.takenAt, 40),
+      attached: Boolean(fileName || incoming?.attached === true),
+    }
+  })
+}
+
 export function parseChecklistInput(
   raw: unknown,
   existingPhotos?: PhotoEntry[]
@@ -487,54 +543,9 @@ export function parseChecklistInput(
   const tol = parseTolerances(obj.tolerances)
   if (!tol.ok) return tol
 
-  const measurements: MeasurementRow[] = []
-  if (Array.isArray(obj.measurements)) {
-    for (const item of obj.measurements.slice(0, 100)) {
-      if (!item || typeof item !== 'object') continue
-      const m = item as Record<string, unknown>
-      measurements.push({
-        id: cleanString(m.id, 64) || `row-${measurements.length + 1}`,
-        recordedAt: cleanString(m.recordedAt, 40),
-        assetId: cleanString(m.assetId, 80),
-        equipmentType: cleanString(m.equipmentType, 80),
-        voltageV: cleanNumber(m.voltageV),
-        currentA: cleanNumber(m.currentA),
-        powerKw: cleanNumber(m.powerKw),
-        powerFactor: cleanNumber(m.powerFactor),
-        frequencyHz: cleanNumber(m.frequencyHz),
-        energyKwh: cleanNumber(m.energyKwh),
-        clampCurrentA: cleanNumber(m.clampCurrentA),
-        nameplateCurrentA: cleanNumber(m.nameplateCurrentA),
-        note: cleanString(m.note, 240),
-      })
-    }
-  }
+  const measurements = normalizeMeasurements(obj.measurements)
 
-  const rawPhotoMap = new Map<string, Record<string, unknown>>()
-  if (Array.isArray(obj.photos)) {
-    for (const p of obj.photos) {
-      if (p && typeof p === 'object' && typeof (p as Record<string, unknown>).slotId === 'string') {
-        rawPhotoMap.set(String((p as Record<string, unknown>).slotId), p as Record<string, unknown>)
-      }
-    }
-  }
-  const existingPhotoMap = new Map((existingPhotos ?? []).map((p) => [p.slotId, p]))
-
-  // Server-managed fileName and mimeType are preserved from disk; clients only update metadata.
-  const photos: PhotoEntry[] = PHOTO_SLOTS.map((slot) => {
-    const incoming = rawPhotoMap.get(slot.id)
-    const saved = existingPhotoMap.get(slot.id)
-    const fileName = saved?.fileName ?? null
-    const mimeType = saved?.mimeType ?? null
-    return {
-      slotId: slot.id,
-      fileName,
-      mimeType,
-      caption: cleanString(incoming?.caption, 240),
-      takenAt: cleanString(incoming?.takenAt, 40),
-      attached: Boolean(fileName || incoming?.attached === true),
-    }
-  })
+  const photos = normalizePhotos(obj.photos, existingPhotos)
 
   const rawSign = obj.signOff && typeof obj.signOff === 'object' ? (obj.signOff as Record<string, unknown>) : {}
 
@@ -597,13 +608,16 @@ export function parseMasterList(raw: unknown): { ok: true; value: MasterListSett
   const equipmentTypes = cleanStringList(obj.equipmentTypes, 50)
   const locationTypes = cleanStringList(obj.locationTypes, 20)
   const officers = cleanStringList(obj.officers, 100)
+  const photoCategories = Array.isArray(obj.photoCategories)
+    ? cleanStringList(obj.photoCategories, 50)
+    : [...DEFAULT_MASTER_LIST.photoCategories]
   if (equipmentTypes.length === 0) return { ok: false, error: 'Minimal satu jenis equipment harus tersedia.' }
   if (locationTypes.length === 0) return { ok: false, error: 'Minimal satu tipe lokasi harus tersedia.' }
   const tol = parseTolerances(obj.tolerances)
   if (!tol.ok) return tol
   return {
     ok: true,
-    value: { equipmentTypes, locationTypes, officers, tolerances: tol.value },
+    value: { equipmentTypes, locationTypes, officers, photoCategories, tolerances: tol.value },
   }
 }
 

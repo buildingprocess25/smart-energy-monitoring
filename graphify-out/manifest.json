@@ -360,15 +360,15 @@
     "semantic_hash": "1d8011eb18769078bf77502b220daa5e"
   },
   "next.config.ts": {
-    "mtime": 1795485889.6825812,
-    "seen": 1795486713.3034046,
-    "ast_hash": "b7655dcb087b61ee19d846a843322fbf",
+    "mtime": 1796192736.7399423,
+    "seen": 1796192831.715224,
+    "ast_hash": "037d32e08b44d56be3e8a04f4b1f3937",
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1796117985.5666225,
-    "seen": 1796118879.0850172,
-    "ast_hash": "aedbdebeaf41c71e1d919f834b4d8bb9",
+    "mtime": 1796193535.0665352,
+    "seen": 1796193575.8652363,
+    "ast_hash": "45c27eb4559e8cc5c26112dc7893c4d8",
     "semantic_hash": ""
   },
   "postcss.config.mjs": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796118845.9068475,
-    "seen": 1796118879.0850172,
-    "ast_hash": "afcd5e633f3a04f507ad60350f0a302a",
+    "mtime": 1796193535.0653176,
+    "seen": 1796193575.8652363,
+    "ast_hash": "1839b31ca0c886e5e735a5edb7d8e83a",
     "semantic_hash": ""
   },
   "AI_RULES.md": {
@@ -744,9 +744,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796118847.3633952,
-    "seen": 1796118879.0850172,
-    "ast_hash": "23fe56396f605432cd86bbf43e309c90",
+    "mtime": 1796193535.0653176,
+    "seen": 1796193575.8652363,
+    "ast_hash": "94c41c85126233471a8543f95ea22272",
     "semantic_hash": ""
   },
   "GEMINI.md": {
@@ -1938,15 +1938,15 @@
     "semantic_hash": ""
   },
   "app/(dashboard)/checklist/[id]/page.tsx": {
-    "mtime": 1796118357.9624813,
-    "seen": 1796118879.0850172,
-    "ast_hash": "fd14f065c553d64af7672145ee430c47",
+    "mtime": 1796186989.2375405,
+    "seen": 1796187068.7340708,
+    "ast_hash": "871b5569c1c7e577f66b60daab4b0f7f",
     "semantic_hash": ""
   },
   "app/(dashboard)/checklist/baru/page.tsx": {
-    "mtime": 1796118356.6235335,
-    "seen": 1796118879.0850172,
-    "ast_hash": "c34d2af458afe815d1d81761f610c57c",
+    "mtime": 1796186989.2375405,
+    "seen": 1796187068.7340708,
+    "ast_hash": "221fbfbe03a1902f7d1f81df1d376bc7",
     "semantic_hash": ""
   },
   "app/(dashboard)/checklist/page.tsx": {
@@ -1956,9 +1956,9 @@
     "semantic_hash": ""
   },
   "app/api/checklists/[id]/photos/[slotId]/route.ts": {
-    "mtime": 1796118091.1540184,
-    "seen": 1796118879.0850172,
-    "ast_hash": "22a37b454c55f29aef82c0cf65326449",
+    "mtime": 1796193211.081567,
+    "seen": 1796193575.8641472,
+    "ast_hash": "1e22fd77c24703e500b8f653e2c739b3",
     "semantic_hash": ""
   },
   "app/api/checklists/[id]/route.ts": {
@@ -1980,27 +1980,27 @@
     "semantic_hash": ""
   },
   "components/checklist/checklist-editor.tsx": {
-    "mtime": 1796118715.532737,
-    "seen": 1796118879.0850172,
-    "ast_hash": "a71698f200424442563f18ea0be1f422",
+    "mtime": 1796192736.74258,
+    "seen": 1796192831.715224,
+    "ast_hash": "635bd072df20a874f6761bb1453ec6fd",
     "semantic_hash": ""
   },
   "components/checklist/checklist-list.tsx": {
-    "mtime": 1796118240.2137644,
-    "seen": 1796118879.0850172,
-    "ast_hash": "1a68600bbee92ef0e33b05ff719ccb83",
+    "mtime": 1796192736.7436118,
+    "seen": 1796192831.715224,
+    "ast_hash": "ec8e5aa4b07c6ae2b42c7be2da46c5c3",
     "semantic_hash": ""
   },
   "components/checklist/checklist-print-view.tsx": {
-    "mtime": 1796118506.0498228,
-    "seen": 1796118879.0850172,
-    "ast_hash": "fe5ca574789e8735430ccbe9ab48c6fd",
+    "mtime": 1796192736.7436118,
+    "seen": 1796192831.715224,
+    "ast_hash": "4a443430b89bdc3a3da6f02465398331",
     "semantic_hash": ""
   },
   "components/checklist/master-list-dialog.tsx": {
-    "mtime": 1796118238.7990596,
-    "seen": 1796118879.0850172,
-    "ast_hash": "b18806d2e6ce408f303015613f793326",
+    "mtime": 1796192736.741395,
+    "seen": 1796192831.715224,
+    "ast_hash": "b5b6ca9c26ae811acab071ec6a90d4ca",
     "semantic_hash": ""
   },
   "components/checklist/measurements-tab.tsx": {
@@ -2010,27 +2010,123 @@
     "semantic_hash": ""
   },
   "components/checklist/photos-tab.tsx": {
-    "mtime": 1796118504.5954435,
-    "seen": 1796118879.0850172,
-    "ast_hash": "f87773dd3e327c3fbe7033ed72ab0d5b",
+    "mtime": 1796192712.0478868,
+    "seen": 1796192831.715224,
+    "ast_hash": "bbf441ed6bb17abfe60e2037c3f7d5f9",
     "semantic_hash": ""
   },
   "lib/checklist.ts": {
-    "mtime": 1796117984.0093136,
-    "seen": 1796118879.0850172,
-    "ast_hash": "6258ff11216eccb91d9176a691f25f5f",
+    "mtime": 1796192579.10917,
+    "seen": 1796192831.715224,
+    "ast_hash": "c272278b7b77a4916ef962b378768cff",
     "semantic_hash": ""
   },
   "lib/services/checklist-store.ts": {
-    "mtime": 1796118496.2231383,
-    "seen": 1796118879.0850172,
-    "ast_hash": "eb2c5070a6f2601e735378b71f76a873",
+    "mtime": 1796193340.7852023,
+    "seen": 1796193575.8652363,
+    "ast_hash": "6506ca9b400d5f3eb7f119ff18b7ec7a",
     "semantic_hash": ""
   },
   "tests/checklist.test.mjs": {
     "mtime": 1796117890.090452,
     "seen": 1796118879.0850172,
     "ast_hash": "1d57f45d19b63c0e601f07ef9595ca93",
+    "semantic_hash": ""
+  },
+  "lib/checklist-equipment.ts": {
+    "mtime": 1796193340.784177,
+    "seen": 1796193575.8652363,
+    "ast_hash": "bf7953bbbefdd2d30ce2b1c22be87370",
+    "semantic_hash": ""
+  },
+  "tests/checklist-equipment.test.mjs": {
+    "mtime": 1796192606.3471797,
+    "seen": 1796192831.715224,
+    "ast_hash": "d44255aad302217250c1f321fc1babab",
+    "semantic_hash": ""
+  },
+  "components/checklist/check-section-card.tsx": {
+    "mtime": 1796192227.7053325,
+    "seen": 1796192831.715224,
+    "ast_hash": "06723d589eb0656775b154b14b2c1078",
+    "semantic_hash": ""
+  },
+  "components/checklist/equipment-form-panel.tsx": {
+    "mtime": 1796187485.8610306,
+    "seen": 1796187533.1584883,
+    "ast_hash": "b36a07bf0dff0e690934cdd927db0b4f",
+    "semantic_hash": ""
+  },
+  "components/checklist/equipment-table.tsx": {
+    "mtime": 1796187447.2964778,
+    "seen": 1796187533.1584883,
+    "ast_hash": "372b24e3a8726d07be3b4e21bb8d4ab7",
+    "semantic_hash": ""
+  },
+  "components/checklist/item-photo.tsx": {
+    "mtime": 1796193211.0793672,
+    "seen": 1796193575.8641472,
+    "ast_hash": "e59b9e71e6a2944a91723cafb4d93f4d",
+    "semantic_hash": ""
+  },
+  "app/api/checklists/audit-equipment/route.ts": {
+    "mtime": 1796187387.6257055,
+    "seen": 1796187533.1584883,
+    "ast_hash": "c7d62b4ba4585486536820b1175e2ff0",
+    "semantic_hash": ""
+  },
+  "components/checklist/equipment-dialog.tsx": {
+    "mtime": 1796192045.1073189,
+    "seen": 1796192098.8499851,
+    "ast_hash": "2dc57fa7c935d0ebff2f614873c8dc51",
+    "semantic_hash": ""
+  },
+  "lib/equipment-catalog.ts": {
+    "mtime": 1796192045.1049266,
+    "seen": 1796192098.8499851,
+    "ast_hash": "b44ecf2731e437f4048d9fbd5c9a230f",
+    "semantic_hash": ""
+  },
+  "lib/services/equipment-catalog-service.ts": {
+    "mtime": 1796192045.1061807,
+    "seen": 1796192098.8511324,
+    "ast_hash": "e0fe0f912d72f2b12b44bd15bb3fc0b9",
+    "semantic_hash": ""
+  },
+  "tests/equipment-catalog.test.mjs": {
+    "mtime": 1796192045.109389,
+    "seen": 1796192098.8511324,
+    "ast_hash": "d0563ce17827b11cc32b189f5e035192",
+    "semantic_hash": ""
+  },
+  "components/checklist/camera-dialog.tsx": {
+    "mtime": 1796192756.2944195,
+    "seen": 1796192831.715224,
+    "ast_hash": "ae3f4c68cb722fd40bed748df977c838",
+    "semantic_hash": ""
+  },
+  "lib/photo-drive.ts": {
+    "mtime": 1796193211.07661,
+    "seen": 1796193575.8652363,
+    "ast_hash": "f0448264e9105f354bd56422416e9c4e",
+    "semantic_hash": ""
+  },
+  "lib/services/photo-storage.ts": {
+    "mtime": 1796193205.751767,
+    "seen": 1796193575.8652363,
+    "ast_hash": "745e234a6da8e6a57f2228c568964d7b",
+    "semantic_hash": ""
+  },
+  "scripts/migrate-checklist-photos-to-drive.mjs": {
+    "mtime": 1796193339.870207,
+    "seen": 1796193575.8652363,
+    "ast_hash": "204f37304e67bd48f4a15574ff05af41",
+    "semantic_hash": ""
+  },
+  "tests/photo-drive.test.mjs": {
+    "mtime": 1796193128.766793,
+    "seen": 1796193575.8652363,
+    "ast_hash": "bf426f079be54d746af81b4c6f68cda4",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

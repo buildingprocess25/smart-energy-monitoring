@@ -6,26 +6,30 @@ import { useRouter } from 'next/navigation'
 import {
   AlertTriangle,
   ArrowLeft,
-  CheckCheck,
   CheckCircle2,
   Download,
   Printer,
   Save,
   Trash2,
 } from 'lucide-react'
+import type { MasterListSettings } from '@/lib/checklist'
 import {
-  buildChecklistSheets,
-  summarizeChecklist,
-  type CheckAnswer,
-  type CheckStatus,
-  type ChecklistPayload,
-  type DocRow,
-  type MasterListSettings,
-} from '@/lib/checklist'
+  buildStoreChecklistSheets,
+  canStartRemoval,
+  createEquipmentEntry,
+  createEquipmentForm,
+  summarizeStoreChecklist,
+  type EquipmentForm,
+  type FormKind,
+  type StoreChecklistPayload as ChecklistPayload,
+} from '@/lib/checklist-equipment'
 import type { ChecklistLookupOption } from '@/lib/services/checklist-store'
 import { downloadFile } from '@/lib/download'
 import { buildXlsx } from '@/lib/xlsx'
 import { ChecklistPrintView } from '@/components/checklist/checklist-print-view'
+import { EquipmentDialog, type EquipmentDraft } from '@/components/checklist/equipment-dialog'
+import { EquipmentFormPanel } from '@/components/checklist/equipment-form-panel'
+import { EquipmentTable, type ActiveForm } from '@/components/checklist/equipment-table'
 import { MeasurementsTab } from '@/components/checklist/measurements-tab'
 import { PhotosTab } from '@/components/checklist/photos-tab'
 import { Field } from '@/components/form-controls'
@@ -50,22 +54,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { cn } from '@/lib/utils'
 
 const STATUS_OK = 'aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground'
-const STATUS_BAD =
-  'aria-pressed:border-destructive aria-pressed:bg-destructive aria-pressed:text-destructive-foreground'
-const STATUS_NA = 'aria-pressed:border-border aria-pressed:bg-secondary aria-pressed:text-secondary-foreground'
-
-function parseNum(raw: string): number | null {
-  if (!raw.trim()) return null
-  const n = Number(raw.replace(',', '.'))
-  return Number.isFinite(n) ? n : null
-}
 
 function fileNameFor(draft: ChecklistPayload): string {
   const base = [
@@ -82,124 +75,8 @@ function fileNameFor(draft: ChecklistPayload): string {
   return `${base || 'checklist-pengukuran-iot'}.xlsx`
 }
 
-function CheckSectionCard({
-  title,
-  description,
-  items,
-  editableLabels = false,
-  readOnly,
-  onChange,
-}: {
-  title: string
-  description?: string
-  items: (CheckAnswer | DocRow)[]
-  editableLabels?: boolean
-  readOnly: boolean
-  onChange: (next: CheckAnswer[]) => void
-}) {
-  function setItem(id: string, patch: Partial<CheckAnswer>) {
-    onChange(items.map((item) => (item.id === id ? { ...item, ...patch } : item)))
-  }
-
-  function markAllOk() {
-    onChange(items.map((item) => (item.status === '' ? { ...item, status: 'ok' } : item)))
-  }
-
-  const hasEmpty = items.some((i) => i.status === '')
-
-  return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <CardTitle className="text-base">{title}</CardTitle>
-            {description && <CardDescription>{description}</CardDescription>}
-          </div>
-          {!readOnly && hasEmpty && (
-            <Button type="button" variant="outline" size="sm" onClick={markAllOk}>
-              <CheckCheck data-icon="inline-start" aria-hidden="true" />
-              Isi Kosong dengan OK
-            </Button>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent>
-        <ol className="flex flex-col divide-y">
-          {items.map((item, idx) => (
-            <li
-              key={item.id}
-              className="flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0 lg:flex-row lg:items-center lg:gap-4"
-            >
-              <div className="min-w-0 flex-1">
-                {editableLabels && !readOnly ? (
-                  <div className="flex items-center gap-2">
-                    <span className="w-5 shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {idx + 1}.
-                    </span>
-                    <Input
-                      aria-label={`Label baris ${idx + 1}`}
-                      value={item.label}
-                      onChange={(e) => setItem(item.id, { label: e.target.value })}
-                    />
-                  </div>
-                ) : (
-                  <p className="text-sm font-medium text-foreground">
-                    <span className="mr-2 tabular-nums text-muted-foreground">{idx + 1}.</span>
-                    {item.label}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:shrink-0">
-                <ToggleGroup
-                  aria-label={`Status ${item.label}`}
-                  variant="outline"
-                  spacing={0}
-                  value={item.status ? [item.status] : []}
-                  onValueChange={(next) => {
-                    if (readOnly) return
-                    const val = (next[0] ?? '') as CheckStatus
-                    setItem(item.id, { status: val })
-                  }}
-                >
-                  <ToggleGroupItem
-                    value="ok"
-                    disabled={readOnly}
-                    className={cn('min-h-11 px-3 sm:min-h-9', STATUS_OK)}
-                  >
-                    OK
-                  </ToggleGroupItem>
-                  <ToggleGroupItem
-                    value="not_ok"
-                    disabled={readOnly}
-                    className={cn('min-h-11 px-3 sm:min-h-9', STATUS_BAD)}
-                  >
-                    Not OK
-                  </ToggleGroupItem>
-                  <ToggleGroupItem
-                    value="na"
-                    disabled={readOnly}
-                    className={cn('min-h-11 px-3 sm:min-h-9', STATUS_NA)}
-                  >
-                    N/A
-                  </ToggleGroupItem>
-                </ToggleGroup>
-
-                <Input
-                  aria-label={`Keterangan ${item.label}`}
-                  disabled={readOnly}
-                  placeholder="Keterangan"
-                  value={item.note}
-                  onChange={(e) => setItem(item.id, { note: e.target.value })}
-                  className="sm:w-56"
-                />
-              </div>
-            </li>
-          ))}
-        </ol>
-      </CardContent>
-    </Card>
-  )
+function newEntryId(): string {
+  return crypto.randomUUID().replace(/-/g, '').slice(0, 12)
 }
 
 export function ChecklistEditor({
@@ -228,7 +105,9 @@ export function ChecklistEditor({
 
   const readOnly = !canEdit || !storeReady
   const dirty = useMemo(() => JSON.stringify(draft) !== savedSnapshot, [draft, savedSnapshot])
-  const summary = useMemo(() => summarizeChecklist(draft), [draft])
+  const summary = useMemo(() => summarizeStoreChecklist(draft), [draft])
+  const [active, setActive] = useState<ActiveForm | null>(null)
+  const [equipmentDialog, setEquipmentDialog] = useState<{ mode: 'add' } | { mode: 'edit'; id: string } | null>(null)
 
   useEffect(() => {
     if (!dirty) return
@@ -259,26 +138,16 @@ export function ChecklistEditor({
         body: JSON.stringify(draft),
       })
       const data = (await res.json().catch(() => null)) as {
-        checklist?: ChecklistPayload & { id: string }
+        checklist?: ChecklistPayload & { id: string; createdAt: string; updatedAt: string; createdBy: string; updatedBy: string }
         error?: string
       } | null
       if (!res.ok || !data?.checklist) throw new Error(data?.error ?? 'Checklist gagal disimpan.')
 
-      const { id, info, equipmentChecks, iotChecks, verificationChecks, installDocs, removalDocs, findingsNote, signOff, measurements, photos, tolerances } =
-        data.checklist
-      const normalized: ChecklistPayload = {
-        info,
-        equipmentChecks,
-        iotChecks,
-        verificationChecks,
-        installDocs,
-        removalDocs,
-        findingsNote,
-        signOff,
-        measurements,
-        photos,
-        tolerances,
-      }
+      const { id, createdAt, updatedAt, createdBy, updatedBy, ...normalized } = data.checklist
+      void createdAt
+      void updatedAt
+      void createdBy
+      void updatedBy
       setDraft(normalized)
       setSavedSnapshot(JSON.stringify(normalized))
       setFeedback({ text: 'Checklist tersimpan.', error: false })
@@ -321,9 +190,68 @@ export function ChecklistEditor({
   }
 
   function handleExportExcel() {
-    const bytes = buildXlsx(buildChecklistSheets(draft, master))
+    const bytes = buildXlsx(buildStoreChecklistSheets(draft, master))
     downloadFile(bytes, fileNameFor(draft))
     setFeedback({ text: 'File Excel 4 sheet sudah diunduh.', error: false })
+  }
+
+  async function ensureSaved(): Promise<string | null> {
+    return checklistId && !dirty ? checklistId : persistChecklist()
+  }
+
+  function updateEquipment(equipment: ChecklistPayload['equipment']) {
+    setDraft((prev) => ({ ...prev, equipment }))
+  }
+
+  function addEquipments(drafts: EquipmentDraft[]) {
+    const created = drafts.map((d) => ({ ...createEquipmentEntry(newEntryId()), ...d }))
+    updateEquipment([...draft.equipment, ...created].slice(0, 50))
+    setEquipmentDialog(null)
+  }
+
+  function saveEquipment(id: string, next: EquipmentDraft) {
+    updateEquipment(draft.equipment.map((e) => (e.id === id ? { ...e, ...next } : e)))
+    setEquipmentDialog(null)
+  }
+
+  function openForm(entryId: string, kind: FormKind) {
+    setDraft((prev) => ({
+      ...prev,
+      equipment: prev.equipment.map((e) => {
+        if (e.id !== entryId) return e
+        if (kind === 'install') return e.install ? e : { ...e, install: createEquipmentForm('install') }
+        return e.removal || !canStartRemoval(e) ? e : { ...e, removal: createEquipmentForm('removal') }
+      }),
+    }))
+    setActive({ entryId, kind })
+  }
+
+  function updateForm(entryId: string, form: EquipmentForm) {
+    setDraft((prev) => ({
+      ...prev,
+      equipment: prev.equipment.map((e) =>
+        e.id === entryId ? (form.kind === 'install' ? { ...e, install: form } : { ...e, removal: form }) : e
+      ),
+    }))
+  }
+
+  const activeEntry = active ? draft.equipment.find((e) => e.id === active.entryId) : undefined
+  const activeFormData = activeEntry && active ? (active.kind === 'install' ? activeEntry.install : activeEntry.removal) : null
+  const measurementEntry = activeEntry ?? draft.equipment[0]
+  const editingEntry =
+    equipmentDialog?.mode === 'edit' ? draft.equipment.find((e) => e.id === equipmentDialog.id) : undefined
+  const storeDevices = lookup.devices.filter(
+    (d) => draft.info.storeCode && d.storeCode.toUpperCase() === draft.info.storeCode.toUpperCase()
+  )
+  const defaultDeviceId = draft.info.deviceId || (storeDevices.length === 1 ? storeDevices[0].id : '')
+  const blankDraft: EquipmentDraft = {
+    equipmentType: '',
+    equipmentName: '',
+    equipmentId: '',
+    nameplatePowerW: null,
+    nameplateCurrentA: null,
+    iotDeviceId: defaultDeviceId,
+    duration: '7 x 24 Jam',
   }
 
   const locationTypeChoices = useMemo(
@@ -331,8 +259,8 @@ export function ChecklistEditor({
     [master.locationTypes, draft.info.locationType]
   )
   const equipmentTypeChoices = useMemo(
-    () => Array.from(new Set([...master.equipmentTypes, draft.info.equipmentType].filter(Boolean))),
-    [master.equipmentTypes, draft.info.equipmentType]
+    () => Array.from(new Set([...master.equipmentTypes, ...draft.equipment.map((e) => e.equipmentType)].filter(Boolean))),
+    [master.equipmentTypes, draft.equipment]
   )
   const storeSelectItems = useMemo(
     () => [
@@ -352,14 +280,6 @@ export function ChecklistEditor({
     () => locationTypeChoices.map((t) => ({ value: t, label: t })),
     [locationTypeChoices]
   )
-  const equipmentTypeItems = useMemo(
-    () => [
-      { value: '__empty__', label: 'Pilih jenis equipment' },
-      ...equipmentTypeChoices.map((t) => ({ value: t, label: t })),
-    ],
-    [equipmentTypeChoices]
-  )
-
   return (
     <>
       <div className="flex min-w-0 flex-col gap-6 print:hidden">
@@ -423,13 +343,16 @@ export function ChecklistEditor({
               <Badge variant="secondary">Draf</Badge>
             )}
             <Badge variant="outline">
-              Cek A-D: {summary.answeredChecks}/{summary.totalChecks}
+              Pasang: {summary.installDone}/{summary.equipmentCount}
+            </Badge>
+            <Badge variant="outline">
+              Lepas: {summary.removalDone}/{summary.removalCount}
             </Badge>
             <Badge variant="outline">
               Data ukur: {summary.measurementCount} baris
             </Badge>
             <Badge variant="outline">
-              Foto wajib: {summary.requiredPhotosAttached}/{summary.requiredPhotosTotal}
+              Foto: {summary.photoCount}
             </Badge>
             {!canEdit && <Badge variant="secondary">Mode baca saja</Badge>}
             {dirty && canEdit && <span className="font-medium text-warning">Ada perubahan belum disimpan</span>}
@@ -454,13 +377,13 @@ export function ChecklistEditor({
         <Tabs defaultValue="form" className="min-w-0 gap-5">
           <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:inline-flex sm:w-fit group-data-horizontal/tabs:h-auto sm:group-data-horizontal/tabs:h-10">
             <TabsTrigger value="form" className="min-h-10 px-3 sm:min-h-0 sm:px-3.5">
-              Form Checklist (A-F)
+              Peralatan ({draft.equipment.length})
             </TabsTrigger>
             <TabsTrigger value="measurements" className="min-h-10 px-3 sm:min-h-0 sm:px-3.5">
               Data Pengukuran ({draft.measurements.length})
             </TabsTrigger>
             <TabsTrigger value="photos" className="min-h-10 px-3 sm:min-h-0 sm:px-3.5">
-              Lampiran Foto ({summary.requiredPhotosAttached}/{summary.requiredPhotosTotal})
+              Lampiran Foto ({draft.attachments.filter((a) => a.fileName).length})
             </TabsTrigger>
             <TabsTrigger value="tolerances" className="min-h-10 px-3 sm:min-h-0 sm:px-3.5">
               Parameter Toleransi
@@ -470,7 +393,7 @@ export function ChecklistEditor({
           <TabsContent value="form" className="flex min-w-0 flex-col gap-5">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">A. Informasi Umum</CardTitle>
+                <CardTitle className="text-base">A. Informasi Toko</CardTitle>
                 <CardDescription>
                   Pilih toko atau perangkat dari portal untuk isi cepat, atau ketik langsung untuk DC dan kantor cabang.
                 </CardDescription>
@@ -605,80 +528,6 @@ export function ChecklistEditor({
                     />
                   </Field>
 
-                  <Field label="Lama pengukuran">
-                    <Input
-                      disabled={readOnly}
-                      placeholder="Contoh: 7 x 24 Jam"
-                      value={draft.info.duration}
-                      onChange={(e) => updateInfo({ duration: e.target.value })}
-                    />
-                  </Field>
-
-                  <div className="flex min-w-0 flex-col gap-2">
-                    <span className="text-sm leading-none font-medium">Jenis equipment</span>
-                    <Select
-                      disabled={readOnly}
-                      items={equipmentTypeItems}
-                      value={draft.info.equipmentType || '__empty__'}
-                      onValueChange={(val) =>
-                        val !== null && updateInfo({ equipmentType: val === '__empty__' ? '' : val })
-                      }
-                    >
-                      <SelectTrigger aria-label="Jenis equipment" className="w-full min-w-0">
-                        <SelectValue className="truncate" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          {equipmentTypeItems.map((item) => (
-                            <SelectItem key={item.value} value={item.value}>
-                              {item.label}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <Field label="Nama equipment">
-                    <Input
-                      disabled={readOnly}
-                      placeholder="Contoh: Chest Freezer CF 460"
-                      value={draft.info.equipmentName}
-                      onChange={(e) => updateInfo({ equipmentName: e.target.value })}
-                    />
-                  </Field>
-
-                  <Field label="ID Equipment">
-                    <Input
-                      disabled={readOnly}
-                      placeholder="Contoh: SKG13/2603/132"
-                      value={draft.info.equipmentId}
-                      onChange={(e) => updateInfo({ equipmentId: e.target.value })}
-                    />
-                  </Field>
-
-                  <Field label="Kapasitas nameplate (W)">
-                    <Input
-                      type="number"
-                      step="0.1"
-                      disabled={readOnly}
-                      placeholder="Contoh: 165"
-                      value={draft.info.nameplatePowerW ?? ''}
-                      onChange={(e) => updateInfo({ nameplatePowerW: parseNum(e.target.value) })}
-                    />
-                  </Field>
-
-                  <Field label="Arus nameplate (A)">
-                    <Input
-                      type="number"
-                      step="0.01"
-                      disabled={readOnly}
-                      placeholder="Contoh: 1.5"
-                      value={draft.info.nameplateCurrentA ?? ''}
-                      onChange={(e) => updateInfo({ nameplateCurrentA: parseNum(e.target.value) })}
-                    />
-                  </Field>
-
                   <Field label="Nama petugas">
                     <Input
                       list="checklist-officers-list"
@@ -708,106 +557,23 @@ export function ChecklistEditor({
               </CardContent>
             </Card>
 
-            <CheckSectionCard
-              title="B. Kondisi Equipment"
-              description="Pemeriksaan kondisi fisik, nameplate, kabel, dan alarm equipment sebelum pengukuran."
-              items={draft.equipmentChecks}
-              readOnly={readOnly}
-              onChange={(equipmentChecks) => setDraft((prev) => ({ ...prev, equipmentChecks }))}
-            />
-
-            <CheckSectionCard
-              title="C. Perangkat IoT"
-              description="Pastikan pemasangan, polaritas CT, koneksi WiFi, sinkronisasi jam, dan penamaan di dashboard benar."
-              items={draft.iotChecks}
-              readOnly={readOnly}
-              onChange={(iotChecks) => setDraft((prev) => ({ ...prev, iotChecks }))}
-            />
-
-            <CheckSectionCard
-              title="D. Verifikasi Pengukuran"
-              description="Cek cepat parameter tegangan, frekuensi, arus, dan power factor saat alat mulai merekam."
-              items={draft.verificationChecks}
-              readOnly={readOnly}
-              onChange={(verificationChecks) => setDraft((prev) => ({ ...prev, verificationChecks }))}
-            />
-
-            <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-              <CheckSectionCard
-                title="E. Dokumentasi Pemasangan"
-                items={draft.installDocs}
-                editableLabels
-                readOnly={readOnly}
-                onChange={(installDocs) => setDraft((prev) => ({ ...prev, installDocs }))}
-              />
-
-              <CheckSectionCard
-                title="F. Dokumentasi Pelepasan Alat"
-                items={draft.removalDocs}
-                editableLabels
-                readOnly={readOnly}
-                onChange={(removalDocs) => setDraft((prev) => ({ ...prev, removalDocs }))}
-              />
-            </div>
-
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Catatan Temuan, Tindak Lanjut, dan Pengesahan</CardTitle>
+                <CardTitle className="text-base">Daftar Equipment</CardTitle>
+                <CardDescription>
+                  Tambahkan equipment dari audit SPARTA toko ini atau isi manual, lalu buka form pemasangan. Form pelepasan
+                  terbuka setelah form pemasangan equipment itu selesai.
+                </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-col gap-5">
-                <Field label="Catatan temuan & tindak lanjut">
-                  <Textarea
-                    rows={3}
-                    disabled={readOnly}
-                    placeholder="Tulis temuan abnormalitas, durasi pengukuran, atau tindak lanjut yang diperlukan."
-                    value={draft.findingsNote}
-                    onChange={(e) => setDraft((prev) => ({ ...prev, findingsNote: e.target.value }))}
-                  />
-                </Field>
-
-                <Separator />
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <Field label="Petugas Pengukur">
-                    <Input
-                      disabled={readOnly}
-                      placeholder="Nama petugas"
-                      value={draft.signOff.officerName}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          signOff: { ...prev.signOff, officerName: e.target.value },
-                        }))
-                      }
-                    />
-                  </Field>
-                  <Field label="Tim Toko">
-                    <Input
-                      disabled={readOnly}
-                      placeholder="Nama perwakilan toko"
-                      value={draft.signOff.storeTeamName}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          signOff: { ...prev.signOff, storeTeamName: e.target.value },
-                        }))
-                      }
-                    />
-                  </Field>
-                  <Field label="Tanggal Pengesahan">
-                    <Input
-                      type="date"
-                      disabled={readOnly}
-                      value={draft.signOff.signedDate}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          signOff: { ...prev.signOff, signedDate: e.target.value },
-                        }))
-                      }
-                    />
-                  </Field>
-                </div>
+              <CardContent>
+                <EquipmentTable
+                  equipment={draft.equipment}
+                  readOnly={readOnly}
+                  onAdd={() => setEquipmentDialog({ mode: 'add' })}
+                  onEdit={(id) => setEquipmentDialog({ mode: 'edit', id })}
+                  onDelete={(id) => updateEquipment(draft.equipment.filter((e) => e.id !== id))}
+                  onOpenForm={openForm}
+                />
               </CardContent>
             </Card>
           </TabsContent>
@@ -817,10 +583,10 @@ export function ChecklistEditor({
               rows={draft.measurements}
               tolerances={draft.tolerances}
               equipmentTypes={equipmentTypeChoices}
-              defaultAssetId={draft.info.equipmentId}
-              defaultEquipmentType={draft.info.equipmentType}
-              defaultNameplateCurrentA={draft.info.nameplateCurrentA}
-              deviceId={draft.info.deviceId}
+              defaultAssetId={measurementEntry?.equipmentId ?? ''}
+              defaultEquipmentType={measurementEntry?.equipmentType ?? ''}
+              defaultNameplateCurrentA={measurementEntry?.nameplateCurrentA ?? null}
+              deviceId={measurementEntry?.iotDeviceId || draft.info.deviceId}
               storeCode={draft.info.storeCode}
               readOnly={readOnly}
               onChange={(measurements) => setDraft((prev) => ({ ...prev, measurements }))}
@@ -830,17 +596,18 @@ export function ChecklistEditor({
           <TabsContent value="photos" className="min-w-0">
             <PhotosTab
               checklistId={checklistId}
-              photos={draft.photos}
+              attachments={draft.attachments}
+              categories={master.photoCategories}
               readOnly={readOnly}
-              ensureSavedId={persistChecklist}
-              onPhotosChange={(photos) => setDraft((prev) => ({ ...prev, photos }))}
+              ensureSaved={ensureSaved}
+              onChange={(update) => setDraft((prev) => ({ ...prev, attachments: update(prev.attachments) }))}
             />
           </TabsContent>
 
           <TabsContent value="tolerances" className="min-w-0">
             <Card>
               <CardHeader>
-                <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex flex-col items-start gap-3">
                   <div>
                     <CardTitle className="text-base">Parameter Toleransi Checklist Ini</CardTitle>
                     <CardDescription>
@@ -965,6 +732,53 @@ export function ChecklistEditor({
             </Card>
           </TabsContent>
         </Tabs>
+
+        {equipmentDialog && (equipmentDialog.mode === 'add' || editingEntry) && (
+          <EquipmentDialog
+            key={equipmentDialog.mode === 'edit' ? equipmentDialog.id : 'new'}
+            mode={equipmentDialog.mode}
+            initial={editingEntry ?? blankDraft}
+            storeCode={draft.info.storeCode}
+            defaultDeviceId={defaultDeviceId}
+            catalog={lookup.equipmentTypes}
+            localTypes={master.equipmentTypes}
+            devices={lookup.devices}
+            onClose={() => setEquipmentDialog(null)}
+            onSave={(next) => editingEntry && saveEquipment(editingEntry.id, next)}
+            onAddMany={addEquipments}
+          />
+        )}
+
+        <Dialog open={Boolean(active && activeEntry && activeFormData)} onOpenChange={(next) => !next && setActive(null)}>
+          <DialogContent className="sm:max-w-4xl">
+            {activeEntry && activeFormData && (
+              <>
+                <DialogHeader>
+                  <DialogTitle>
+                    Form {activeFormData.kind === 'install' ? 'Pemasangan' : 'Pelepasan'} Energy Meter
+                  </DialogTitle>
+                  <DialogDescription>
+                    {[activeEntry.equipmentName || activeEntry.equipmentType, activeEntry.equipmentId, activeEntry.iotDeviceId]
+                      .filter(Boolean)
+                      .join(' · ') || 'Equipment'}
+                  </DialogDescription>
+                </DialogHeader>
+                <EquipmentFormPanel
+                  key={`${activeEntry.id}-${activeFormData.kind}`}
+                  entry={activeEntry}
+                  form={activeFormData}
+                  checklistId={checklistId}
+                  readOnly={readOnly}
+                  ensureSaved={ensureSaved}
+                  onChange={(form) => updateForm(activeEntry.id, form)}
+                />
+                <DialogFooter>
+                  <DialogClose render={<Button type="button" variant="outline" />}>Tutup</DialogClose>
+                </DialogFooter>
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
 
         <Dialog open={confirmDelete} onOpenChange={(next) => !deleting && setConfirmDelete(next)}>
           <DialogContent>
