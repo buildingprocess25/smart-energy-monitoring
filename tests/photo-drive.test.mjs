@@ -116,6 +116,23 @@ test('errors map to readable messages without leaking the token', async () => {
   )
 })
 
+test('a redirect to a login page is reported as an unavailable endpoint and never followed', async () => {
+  const redirecting = http.createServer((req, res) => {
+    seen.push({ method: req.method, path: new URL(req.url, 'http://x').pathname })
+    res.writeHead(307, { location: '/login' })
+    res.end()
+  })
+  await new Promise((resolve) => redirecting.listen(0, '127.0.0.1', resolve))
+  const before = seen.length
+  const c = createDriveClient({ baseUrl: `http://127.0.0.1:${redirecting.address().port}`, token: TOKEN })
+  await assert.rejects(
+    c.upload({ storeCode: 'KG13', category: 'x', fileName: 'a.jpg', bytes: new Uint8Array([1]), mimeType: 'image/jpeg' }),
+    (e) => e instanceof DriveError && e.status === 502 && e.code === 'endpoint_unavailable' && /belum tersedia/.test(e.message)
+  )
+  assert.equal(seen.length - before, 1)
+  redirecting.close()
+})
+
 test('an unreachable server becomes a 502 DriveError', async () => {
   const dead = createDriveClient({ baseUrl: 'http://127.0.0.1:1', token: TOKEN })
   await assert.rejects(

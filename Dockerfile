@@ -36,6 +36,10 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# One-off migration of checklist photos to Drive: node scripts/migrate-checklist-photos-to-drive.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/migrate-checklist-photos-to-drive.mjs ./scripts/migrate-checklist-photos-to-drive.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/lib/photo-drive.ts /app/lib/checklist-equipment.ts /app/lib/checklist.ts ./lib/
+
 # Mount a volume here for report templates (REPORT_DATA_DIR=/data).
 RUN mkdir /data && chown nextjs:nodejs /data
 

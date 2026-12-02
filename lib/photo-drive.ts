@@ -61,6 +61,7 @@ export function isSafeDriveRef(ref: unknown, sig: unknown): boolean {
 }
 
 export function driveErrorMessage(status: number, code: string, storeCode = ''): string {
+  if (code === 'endpoint_unavailable') return 'Layanan foto di Energy belum tersedia. Hubungi admin.'
   if (status === 401 || status === 503 || code === 'invalid_token' || code === 'not_configured') {
     return 'Penyimpanan foto di Google Drive belum dikonfigurasi dengan benar. Hubungi admin.'
   }
@@ -92,8 +93,14 @@ export function createDriveClient(config: DriveConfig, fetchImpl: FetchLike = fe
 
   async function send(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
     try {
-      return await fetchImpl(url, { ...init, headers, signal: AbortSignal.timeout(timeoutMs) })
-    } catch {
+      // A redirect (for example to a login page) means the endpoint is not served; never follow it with the photo.
+      const res = await fetchImpl(url, { ...init, headers, redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) })
+      if (res.status >= 300 && res.status < 400) {
+        throw new DriveError(502, 'endpoint_unavailable', driveErrorMessage(502, 'endpoint_unavailable'))
+      }
+      return res
+    } catch (error) {
+      if (error instanceof DriveError) throw error
       throw unreachable()
     }
   }

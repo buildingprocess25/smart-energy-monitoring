@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796193535.0653176,
-    "seen": 1796193575.8652363,
-    "ast_hash": "1839b31ca0c886e5e735a5edb7d8e83a",
+    "mtime": 1796193617.5084789,
+    "seen": 1796194038.7584822,
+    "ast_hash": "4fae00c80c5db80acc346363ed5c789d",
     "semantic_hash": ""
   },
   "AI_RULES.md": {
@@ -744,9 +744,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796193535.0653176,
-    "seen": 1796193575.8652363,
-    "ast_hash": "94c41c85126233471a8543f95ea22272",
+    "mtime": 1796193617.5074804,
+    "seen": 1796194038.7584822,
+    "ast_hash": "6c0300b428c09ecae80565d517db46b6",
     "semantic_hash": ""
   },
   "GEMINI.md": {
@@ -2106,9 +2106,9 @@
     "semantic_hash": ""
   },
   "lib/photo-drive.ts": {
-    "mtime": 1796193211.07661,
-    "seen": 1796193575.8652363,
-    "ast_hash": "f0448264e9105f354bd56422416e9c4e",
+    "mtime": 1796193617.504959,
+    "seen": 1796194038.7584822,
+    "ast_hash": "c34b92f70c4d8e3e63809c0d746ca584",
     "semantic_hash": ""
   },
   "lib/services/photo-storage.ts": {
@@ -2124,9 +2124,9 @@
     "semantic_hash": ""
   },
   "tests/photo-drive.test.mjs": {
-    "mtime": 1796193128.766793,
-    "seen": 1796193575.8652363,
-    "ast_hash": "bf426f079be54d746af81b4c6f68cda4",
+    "mtime": 1796193617.506468,
+    "seen": 1796194038.7584822,
+    "ast_hash": "16d665cbc0b49c09d0cc8eb3eb084453",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

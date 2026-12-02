@@ -1,7 +1,7 @@
 # Graph Report - smart-energy-monitoring  (2026-12-02)
 
 ## Corpus Check
-- 346 files · ~177,406 words
+- 346 files · ~177,427 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 9, .ico 2, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c2e95ed6`
+- Built from commit: `bd08f903`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -485,7 +485,7 @@ Cohesion: 0.09
 Nodes (18): Context and Sources, Decisions, Pindah fitur Smart Energy Meter ke portal: Tahap 1, Scope, Verification, Alamat API Flask dan cache status capture, Changed Files, Context and Sources (+10 more)
 
 ## Ambiguous Edges - Review These
-- `Aiven IoT PostgreSQL/TimescaleDB (devices, telemetry, history)` → `Dual-Database Architecture (sparta_energy + energy_meter)`  [AMBIGUOUS]
+- `Dual-Database Architecture (sparta_energy + energy_meter)` → `Aiven IoT PostgreSQL/TimescaleDB (devices, telemetry, history)`  [AMBIGUOUS]
   docs/agent-notes/2026-08-21-1013-sparta-aiven-real-data-integration.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
@@ -497,20 +497,20 @@ Nodes (18): Context and Sources, Decisions, Pindah fitur Smart Energy Meter ke p
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `device-control.ts` to `myeco-ac-section.tsx`, `report-mail-service.ts`, `telemetry-service.ts`, `store-analytics-widget.tsx`, `checklist-editor.tsx`, `Button`, `perangkat/page.tsx`, `requireApiAccess`, `react`, `app-sidebar.tsx`, `workbook-builder.tsx`, `package.json`, `getRequestAccess`, `dependencies`, `access.ts`, `ref_node_assert`, `Store`, `mail-settings.ts`, `getIotDeviceDataList`, `app/layout.tsx`, `myeco-service.ts`, `health-service.ts`, `breadcrumb.tsx`, `next.config.ts`, `getRequestAccess`, `workbook.ts`, `getRequestScope`, `[filename]/route.ts`?**
-  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+  _High betweenness centrality (0.101) - this node is a cross-community bridge._
 - **What connects `RFC-2047`, `PLN B2/TR Tariff (Rp 1.444,7/kWh)`, `Custom Workbook & Scheduled Email Reports` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `checklist-equipment.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.048824188129899214 - nodes in this community are weakly interconnected._
 - **Why does `cn()` connect `app-sidebar.tsx` to `myeco-ac-section.tsx`, `report-mail-service.ts`, `telemetry-service.ts`, `store-monitoring-page.tsx`, `store-analytics-widget.tsx`, `checklist-editor.tsx`, `Button`, `perangkat/page.tsx`, `sheet-surface.tsx`, `react`, `app-header.tsx`, `lucide-react`, `workbook-builder.tsx`, `react`, `Store`, `equipment-catalog.ts`, `app/layout.tsx`, `telemetry-date-picker.tsx`, `breadcrumb.tsx`, `phase-gauge-grid.tsx`, `cn`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Should `myeco-ac-section.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.05243191979406584 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `myeco-ac-section.tsx`, `telemetry-service.ts`, `store-monitoring-page.tsx`, `store-analytics-widget.tsx`, `checklist-editor.tsx`, `Button`, `perangkat/page.tsx`, `sheet-surface.tsx`, `store-service.ts`, `app-sidebar.tsx`, `lucide-react`, `workbook-builder.tsx`, `package.json`, `react`, `dependencies`, `access.ts`, `Store`, `equipment-catalog.ts`, `app/layout.tsx`, `health-service.ts`, `getStoreAnalyticsData`, `telemetry-date-picker.tsx`, `breadcrumb.tsx`, `workbook.ts`, `cn`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
 
-- **What is the exact relationship between `Aiven IoT PostgreSQL/TimescaleDB (devices, telemetry, history)` and `Dual-Database Architecture (sparta_energy + energy_meter)`?**
+- **What is the exact relationship between `Dual-Database Architecture (sparta_energy + energy_meter)` and `Aiven IoT PostgreSQL/TimescaleDB (devices, telemetry, history)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
